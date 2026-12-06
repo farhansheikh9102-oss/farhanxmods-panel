@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FARHAN X MODS – Panels</title>
+<style>
+:root{--bg:#f2f4f8;--ink:#161a2e;--mut:#5b6280;--line:#d9ddea;--ac:#2347ff;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#10131f;--ink:#eef0fa;--mut:#9aa2c4;--line:#2a3050;--card:#181c2e;--ac:#6f8aff}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:24px 16px}h1{font-size:28px;margin:8px 0 4px}p.s{color:var(--mut);margin:0 0 20px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;display:flex;gap:12px;justify-content:space-between;align-items:center}
+.item h3{margin:0 0 2px;font-size:18px}.item small{color:var(--mut)}
+button,input{font:inherit;border-radius:8px;border:1px solid var(--line);padding:10px 14px;background:var(--card);color:var(--ink)}
+button{background:var(--ac);color:#fff;border-color:var(--ac);cursor:pointer}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#buy{display:none;margin:16px 0}#buy input{width:100%;margin-bottom:8px}
+.key{background:var(--card);border:1px dashed var(--ac);border-radius:8px;padding:12px;word-break:break-all;font-family:monospace}
+</style></head><body><main>
+<h1>FARHAN X MODS</h1><p class="s">Pick a panel, pay with UPI, get your key instantly.</p>
+<div id="msg"></div>
+<div id="buy"><input id="email" type="email" placeholder="Email for your order" autocomplete="email"><button id="pay">Pay with UPI</button></div>
+<div id="list"></div></main>
+<script>
+const $=s=>document.querySelector(s);let pid=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){const ps=await (await fetch('/api/products')).json();
+ $('#list').innerHTML=ps.length?ps.map(p=>`<div class="item"><div><h3>${esc(p.name)}</h3><small>${esc(p.description||'')} · ${p.stock} in stock</small></div>
+ <button ${p.stock?'':'disabled'} data-id="${p.id}">₹${p.price}</button></div>`).join(''):'<p class="s">No panels listed yet.</p>';
+ document.querySelectorAll('#list button').forEach(b=>b.onclick=()=>{pid=b.dataset.id;$('#buy').style.display='block';$('#email').focus()})}
+$('#pay').onclick=async()=>{const b=$('#pay');b.disabled=true;
+ const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:pid,email:$('#email').value})});
+ const d=await r.json();if(r.ok)location=d.checkoutUrl;else{$('#msg').textContent=d.error;b.disabled=false}};
+async function track(id){let n=0;const t=async()=>{const d=await (await fetch('/api/orders/'+id)).json();
+ if(d.status==='paid')$('#msg').innerHTML=`<p>Payment received for ${esc(d.productName)}. Your key:</p><div class="key">${esc(d.key)}</div>`;
+ else if(d.status==='paid_no_stock')$('#msg').textContent='Payment received but stock ran out. Contact support with your order ID: '+id;
+ else if(n++<60){$('#msg').textContent='Waiting for payment confirmation…';setTimeout(t,5000)}else $('#msg').textContent='Payment not confirmed yet. Refresh this page in a minute.'};t()}
+const o=new URLSearchParams(location.search).get('order');if(o)track(o);load();
+</script></body></html>
