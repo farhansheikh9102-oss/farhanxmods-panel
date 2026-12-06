@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin – FARHAN X MODS</title>
+<style>
+:root{--bg:#f2f4f8;--ink:#161a2e;--mut:#5b6280;--line:#d9ddea;--ac:#2347ff;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#10131f;--ink:#eef0fa;--mut:#9aa2c4;--line:#2a3050;--card:#181c2e;--ac:#6f8aff}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:900px;margin:0 auto;padding:20px 16px}h2{margin:24px 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+input,textarea,button{font:inherit;border-radius:8px;border:1px solid var(--line);padding:8px 10px;background:var(--card);color:var(--ink)}
+button{background:var(--ac);color:#fff;border-color:var(--ac);cursor:pointer}button.g{background:none;color:var(--ink);border-color:var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.row>*{flex:1 1 140px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}#app{display:none}
+</style></head><body><main>
+<section id="login"><h2 style="margin-top:0">Admin login</h2><div class="row"><input id="u" placeholder="Username"><input id="p" type="password" placeholder="Password"><button id="go">Log in</button></div><div id="err"></div></section>
+<div id="app">
+<h2>Add product</h2><section><div class="row"><input id="n" placeholder="Name"><input id="d" placeholder="Description"><input id="pr" type="number" placeholder="Price ₹"><button id="add">Add product</button></div></section>
+<h2>Products</h2><div id="prods"></div>
+<h2>Orders</h2><section class="tw"><table id="ord"></table></section></div>
+<script>
+const $=s=>document.querySelector(s);let T=localStorage.getItem('t')||'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(m,u,b)=>{const r=await fetch('/api/admin'+u,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});
+ if(r.status===401){localStorage.removeItem('t');location.reload()}return r.status===204?null:r.json()};
+$('#go').onclick=async()=>{const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('#u').value,password:$('#p').value})});
+ const d=await r.json();if(r.ok){T=d.token;localStorage.setItem('t',T);start()}else $('#err').textContent=d.error};
+async function start(){$('#login').style.display='none';$('#app').style.display='block';await render()}
+async function render(){const ps=await api('GET','/products');
+ $('#prods').innerHTML=ps.map(p=>`<section><b>${esc(p.name)}</b> · ₹${p.price} · stock ${p.stock} · ${p.active?'live':'hidden'}
+ <div class="row"><textarea id="k${p._id}" rows="2" placeholder="Paste keys, one per line"></textarea></div>
+ <div class="row"><button data-k="${p._id}">Add keys</button><button class="g" data-t="${p._id}" data-a="${p.active}">${p.active?'Hide':'Show'}</button><button class="g" data-x="${p._id}">Delete</button></div></section>`).join('')||'<section>No products yet. Add one above.</section>';
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const d=await api('POST',`/products/${b.dataset.k}/keys`,{keys:$('#k'+b.dataset.k).value});alert(`Added ${d.added}. Stock: ${d.stock}`);render()});
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{const p=ps.find(x=>x._id===b.dataset.t);await api('PUT','/products/'+p._id,{...p,active:!p.active});render()});
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(confirm('Delete this product?')){await api('DELETE','/products/'+b.dataset.x);render()}});
+ const os=await api('GET','/orders');
+ $('#ord').innerHTML='<tr><th>Date</th><th>Product</th><th>Email</th><th>₹</th><th>Status</th><th>UTR</th></tr>'+os.map(o=>`<tr><td>${new Date(o.createdAt).toLocaleString()}</td><td>${esc(o.productName)}</td><td>${esc(o.email)}</td><td>${o.amount}</td><td>${esc(o.status)}</td><td>${esc(o.utr)}</td></tr>`).join('')}
+$('#add').onclick=async()=>{await api('POST','/products',{name:$('#n').value,description:$('#d').value,price:$('#pr').value});['n','d','pr'].forEach(i=>$('#'+i).value='');render()};
+if(T)start();
+</script></main></body></html>
