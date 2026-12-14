@@ -142,4 +142,40 @@ s.innerHTML=`<h2>Reseller API</h2><div class="box"><p style="margin-top:0">Apne 
 <pre>GET  ${o}/api/v1/products\nGET  ${o}/api/v1/balance\nPOST ${o}/api/v1/buy   {"productId":"ID"}</pre>
 <pre>curl -X POST ${o}/api/v1/buy \\\n -H "x-api-key: YOUR_KEY" \\\n -H "Content-Type: application/json" \\\n -d '{"productId":"ID"}'</pre></div>`;
 q('main').appendChild(s)})();
+</script><style>
+#adminBtn{display:none!important}
+#dots{background:var(--card);border:1px solid var(--line);color:var(--ink);width:40px;height:40px;padding:0;border-radius:12px;font-size:20px;box-shadow:none;margin-left:8px;cursor:pointer}
+#menu{position:fixed;top:64px;right:16px;z-index:40;min-width:220px;display:none;padding:8px;border-radius:14px;border:1px solid var(--line);background:#12060c;box-shadow:0 20px 50px -10px #000}
+#menu.on{display:block}#menu a{display:block;padding:11px 12px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:600;cursor:pointer}#menu a:hover{background:var(--card)}
+#pn{position:fixed;inset:0;z-index:45;display:none;align-items:flex-end;justify-content:center;background:rgba(3,1,6,.75);backdrop-filter:blur(6px)}
+#pn.on{display:flex}#pn .sh{width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:20px;border-radius:22px 22px 0 0;background:#12060c;border:1px solid var(--line)}
+@media(min-width:600px){#pn{align-items:center}#pn .sh{border-radius:22px}}
+#pn h3{margin:0 0 6px}#pn .m{color:var(--mut);margin:0 0 6px}
+#pn input{width:100%;margin:10px 0;padding:12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:inherit}
+#pn .it{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+#pn button.g{background:var(--card);border:1px solid var(--line);box-shadow:none}
+</style>
+<script>
+const init=()=>{const q=s=>document.querySelector(s),e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='rk',tgu=()=>'https://t.me/'+(typeof TELEGRAM!=='undefined'?TELEGRAM:''),menu=document.createElement('div'),pn=document.createElement('div');menu.id='menu';pn.id='pn';pn.innerHTML='<div class="sh"></div>';document.body.append(menu,pn);const sh=pn.querySelector('.sh');let last='';
+const dots=document.createElement('button');dots.id='dots';dots.textContent='⋮';dots.setAttribute('aria-label','Menu');
+const nav=q('nav'),tg=nav&&nav.querySelector('.tg');if(tg){const w=document.createElement('div');w.style.cssText='display:flex;align-items:center';tg.replaceWith(w);w.append(tg,dots)}else{dots.style.cssText+=';position:fixed;top:14px;right:14px;z-index:41';document.body.append(dots)}
+const show=h=>{sh.innerHTML=h+'<button class="g" id="px" style="width:100%;margin-top:14px">Close</button>';q('#px').onclick=()=>pn.classList.remove('on');pn.classList.add('on')};
+pn.onclick=ev=>{if(ev.target===pn)pn.classList.remove('on')};
+const rapi=async(p,o={})=>{const r=await fetch('/api/v1'+p,{...o,headers:{'x-api-key':localStorage.getItem(KEY)||'','Content-Type':'application/json'}});return{ok:r.ok,d:await r.json()}};
+async function dash(){if(!localStorage.getItem(KEY)){show('<h3>Reseller Dashboard</h3><p class="m">Apni API key daalo.</p><input id="rk" placeholder="fxm_..."><button id="rl" style="width:100%">Login</button><div id="re" style="color:#ff8a8a;margin-top:8px"></div>');
+  q('#rl').onclick=async()=>{localStorage.setItem(KEY,q('#rk').value.trim());const b=await rapi('/balance');if(b.ok)dash();else{localStorage.removeItem(KEY);q('#re').textContent=b.d.error||'Invalid key'}};return}
+ show('<p class="m">Loading…</p>');const[b,p]=await Promise.all([rapi('/balance'),rapi('/products')]);if(!b.ok){localStorage.removeItem(KEY);return dash()}
+ show(`<h3>Dashboard</h3><div class="it"><span>${e(b.d.name)}</span><b>₹${b.d.balance}</b></div>${last?`<div style="margin:12px 0;padding:12px;border:1px dashed var(--b);border-radius:10px;word-break:break-all;font-family:monospace">${e(last)}</div>`:''}
+ <h3 style="margin-top:16px">Buy panels</h3>`+p.d.map(x=>`<div class="it"><div><b>${e(x.name)}</b><br><span class="m">${e(x.description||'')} · ${x.stock} in stock</span></div><button data-id="${x.id}" data-n="${e(x.name)}" data-p="${x.price}" ${x.stock?'':'disabled'}>₹${x.price}</button></div>`).join('')+`<button class="g" id="rf" style="width:100%;margin-top:12px">Add funds</button> <button class="g" id="rlo" style="width:100%;margin-top:8px">Logout</button>`);
+ sh.querySelectorAll('.it button').forEach(bt=>bt.onclick=async()=>{if(!confirm(`Buy ${bt.dataset.n} for ₹${bt.dataset.p}?`))return;const r=await rapi('/buy',{method:'POST',body:JSON.stringify({productId:bt.dataset.id})});last=r.ok?r.d.key:'';if(!r.ok)alert(r.d.error);dash()});
+ q('#rf').onclick=funds;q('#rlo').onclick=()=>{localStorage.removeItem(KEY);last='';dash()}}
+function funds(){show('<h3>Add Funds</h3><p class="m">Amount likho, Telegram par admin ko message jayega aur balance turant add ho jayega.</p><input id="fa" type="number" placeholder="Amount ₹"><button id="fb" style="width:100%">Request on Telegram</button>');
+ q('#fb').onclick=()=>{const a=q('#fa').value;if(!a)return;open(tgu()+'?text='+encodeURIComponent('Hi, I want to add ₹'+a+' funds to my reseller balance.'),'_blank')}}
+const go=id=>{const t=q(id);if(t)t.scrollIntoView({behavior:'smooth'})};
+const items=()=>[['📊 Dashboard',dash],['🛒 Products',()=>go('#plans')],['💰 Add Funds',funds],['🔌 Reseller API',()=>go('#api')],['💬 Support',()=>open(tgu(),'_blank')]].concat(localStorage.getItem('t')?[['⚙ Admin',()=>{const a=q('#adminBtn');if(a)a.click()}]]:[]);
+dots.onclick=ev=>{ev.stopPropagation();menu.innerHTML='';items().forEach(([l,f])=>{const a=document.createElement('a');a.textContent=l;a.onclick=()=>{menu.classList.remove('on');f()};menu.append(a)});menu.classList.toggle('on')};
+addEventListener('click',ev=>{if(!menu.contains(ev.target))menu.classList.remove('on')})};
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',init);else init();
 </script>
+
