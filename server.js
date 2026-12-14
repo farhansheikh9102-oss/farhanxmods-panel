@@ -88,6 +88,6 @@ app.post('/api/admin/products/:id/keys', auth, async (q, r) => {   // body: { ke
   r.json({ added: keys.length, stock: p.keys.length });
 });
 app.get('/api/admin/orders', auth, async (_q, r) => r.json(await Order.find().sort({ createdAt: -1 }).limit(200)));
-
+require('./reseller')(app);
 mongoose.connect(process.env.MONGO_URI).then(() =>
   app.listen(process.env.PORT || 3000, () => console.log('Running')));
