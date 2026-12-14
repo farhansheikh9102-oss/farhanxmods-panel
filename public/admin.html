@@ -1,39 +1,78 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin – FARHAN X MODS</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f2f4f8;--ink:#161a2e;--mut:#5b6280;--line:#d9ddea;--ac:#2347ff;--card:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#10131f;--ink:#eef0fa;--mut:#9aa2c4;--line:#2a3050;--card:#181c2e;--ac:#6f8aff}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-main{max-width:900px;margin:0 auto;padding:20px 16px}h2{margin:24px 0 8px}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-input,textarea,button{font:inherit;border-radius:8px;border:1px solid var(--line);padding:8px 10px;background:var(--card);color:var(--ink)}
-button{background:var(--ac);color:#fff;border-color:var(--ac);cursor:pointer}button.g{background:none;color:var(--ink);border-color:var(--line)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.row>*{flex:1 1 140px}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-:focus-visible{outline:2px solid var(--ac);outline-offset:2px}#app{display:none}
-</style></head><body><main>
-<section id="login"><h2 style="margin-top:0">Admin login</h2><div class="row"><input id="u" placeholder="Username"><input id="p" type="password" placeholder="Password"><button id="go">Log in</button></div><div id="err"></div></section>
+:root{--bg:#08030a;--card:rgba(255,255,255,.05);--line:rgba(255,70,90,.2);--ink:#f5eef0;--mut:#a89aa3;--a:#ff2b4a;--b:#ff7a2f;--ok:#2ee59d;--warn:#ffb64d}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;background:radial-gradient(100% 60% at 50% 0,#2a0612,#08030a 70%) fixed;color:var(--ink);padding-bottom:84px}
+h1,h2,.f,.num{font-family:Orbitron,sans-serif;letter-spacing:1px}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);background:rgba(8,3,10,.8);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5}
+.brand{font:800 16px Orbitron;letter-spacing:1px}.brand b{color:var(--a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+input,textarea,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px 12px;background:rgba(255,255,255,.06);color:var(--ink)}
+input,textarea{width:100%}textarea{margin:8px 0;resize:vertical}
+button{cursor:pointer;border:0;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--a),var(--b))}
+button.g{background:var(--card);border:1px solid var(--line)}button.d{color:#ff8a8a}
+:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.stat small{color:var(--mut);display:block}.num{font-size:22px;font-weight:800;margin-top:2px}
+h2{font-size:15px;margin:18px 0 10px;color:var(--b);text-transform:uppercase}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;font-weight:600;background:rgba(255,255,255,.08);color:var(--mut)}
+.chip.ok{background:rgba(46,229,157,.12);color:var(--ok)}.chip.warn{background:rgba(255,182,77,.14);color:var(--warn)}.chip.bad{background:rgba(255,80,80,.14);color:#ff7070}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mut);font-weight:500}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(8,3,10,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:6}
+nav button{flex:1;background:none;border-radius:0;padding:14px 4px;color:var(--mut)}nav button.on{color:#fff;box-shadow:inset 0 2px 0 var(--a)}
+#login{max-width:380px;margin:12vh auto}#err{color:#ff8a8a;margin-top:8px}
+#app,.sec{display:none}.sec.on{display:block}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1c0a12;border:1px solid var(--a);padding:10px 18px;border-radius:999px;z-index:9;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1}
+.pm{display:flex;gap:8px;align-items:center;margin:8px 0}
+</style></head><body>
+<div id="login" class="card"><h1 style="margin-top:0">ADMIN LOGIN</h1>
+<input id="u" placeholder="Username" autocomplete="username"><div style="height:8px"></div><input id="p" type="password" placeholder="Password" autocomplete="current-password"><div style="height:12px"></div><button id="go" style="width:100%">Log in</button><div id="err"></div></div>
 <div id="app">
-<h2>Add product</h2><section><div class="row"><input id="n" placeholder="Name"><input id="d" placeholder="Description"><input id="pr" type="number" placeholder="Price ₹"><button id="add">Add product</button></div></section>
-<h2>Products</h2><div id="prods"></div>
-<h2>Orders</h2><section class="tw"><table id="ord"></table></section></div>
+<div class="bar"><div class="brand">FARHAN <b>X</b> MODS · ADMIN</div><button class="g" id="out">Logout</button></div>
+<div class="wrap">
+<section class="sec on" id="t-dash"><h2>Overview</h2><div class="stats" id="stats"></div><h2>Recent orders</h2><div class="card tw"><table id="recent"></table></div></section>
+<section class="sec" id="t-prod"><h2>Add product</h2><div class="card"><div class="row"><input id="n" placeholder="Name"><input id="pr" type="number" placeholder="Price ₹"></div><div style="height:8px"></div><input id="d" placeholder="Description (e.g. 1 day, 7 days)"><div style="height:10px"></div><button id="add" style="width:100%">+ Add product</button></div>
+<h2>Your products</h2><div id="plist"></div></section>
+<section class="sec" id="t-ord"><h2>All orders</h2><input id="q" placeholder="Search email, product or status…" style="margin-bottom:10px"><div class="card tw"><table id="ord"></table></div></section>
+</div>
+<nav><button class="on" data-t="dash">Dashboard</button><button data-t="prod">Products</button><button data-t="ord">Orders</button></nav></div>
+<div class="toast" id="toast"></div>
 <script>
-const $=s=>document.querySelector(s);let T=localStorage.getItem('t')||'';
+const $=s=>document.querySelector(s);let T=localStorage.getItem('t')||'',P=[],O=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
 const api=async(m,u,b)=>{const r=await fetch('/api/admin'+u,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});
- if(r.status===401){localStorage.removeItem('t');location.reload()}return r.status===204?null:r.json()};
+ if(r.status===401){localStorage.removeItem('t');location.reload();return}return r.status===204?null:r.json()};
 $('#go').onclick=async()=>{const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('#u').value,password:$('#p').value})});
  const d=await r.json();if(r.ok){T=d.token;localStorage.setItem('t',T);start()}else $('#err').textContent=d.error};
-async function start(){$('#login').style.display='none';$('#app').style.display='block';await render()}
-async function render(){const ps=await api('GET','/products');
- $('#prods').innerHTML=ps.map(p=>`<section><b>${esc(p.name)}</b> · ₹${p.price} · stock ${p.stock} · ${p.active?'live':'hidden'}
- <div class="row"><textarea id="k${p._id}" rows="2" placeholder="Paste keys, one per line"></textarea></div>
- <div class="row"><button data-k="${p._id}">Add keys</button><button class="g" data-t="${p._id}" data-a="${p.active}">${p.active?'Hide':'Show'}</button><button class="g" data-x="${p._id}">Delete</button></div></section>`).join('')||'<section>No products yet. Add one above.</section>';
- document.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const d=await api('POST',`/products/${b.dataset.k}/keys`,{keys:$('#k'+b.dataset.k).value});alert(`Added ${d.added}. Stock: ${d.stock}`);render()});
- document.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{const p=ps.find(x=>x._id===b.dataset.t);await api('PUT','/products/'+p._id,{...p,active:!p.active});render()});
- document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(confirm('Delete this product?')){await api('DELETE','/products/'+b.dataset.x);render()}});
- const os=await api('GET','/orders');
- $('#ord').innerHTML='<tr><th>Date</th><th>Product</th><th>Email</th><th>₹</th><th>Status</th><th>UTR</th></tr>'+os.map(o=>`<tr><td>${new Date(o.createdAt).toLocaleString()}</td><td>${esc(o.productName)}</td><td>${esc(o.email)}</td><td>${o.amount}</td><td>${esc(o.status)}</td><td>${esc(o.utr)}</td></tr>`).join('')}
-$('#add').onclick=async()=>{await api('POST','/products',{name:$('#n').value,description:$('#d').value,price:$('#pr').value});['n','d','pr'].forEach(i=>$('#'+i).value='');render()};
+$('#out').onclick=()=>{localStorage.removeItem('t');location.reload()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='t-'+b.dataset.t))});
+async function start(){$('#login').style.display='none';$('#app').style.display='block';await load()}
+async function load(){[P,O]=await Promise.all([api('GET','/products'),api('GET','/orders')]);draw()}
+const chip=s=>`<span class="chip ${s==='paid'?'ok':s==='pending'||s==='processing'?'warn':'bad'}">${esc(s)}</span>`;
+const row=o=>`<tr><td>${new Date(o.createdAt).toLocaleString()}</td><td>${esc(o.productName)}</td><td>${esc(o.email)}</td><td>₹${o.amount}</td><td>${chip(o.status)}</td><td>${esc(o.utr)}</td></tr>`;
+const head='<tr><th>Date</th><th>Product</th><th>Email</th><th>Amount</th><th>Status</th><th>UTR</th></tr>';
+function draw(){const paid=O.filter(o=>o.status==='paid'),rev=paid.reduce((a,o)=>a+o.amount,0),stock=P.reduce((a,p)=>a+p.stock,0);
+ $('#stats').innerHTML=[['Revenue','₹'+rev],['Paid orders',paid.length],['Pending',O.filter(o=>o.status==='pending').length],['Keys in stock',stock]].map(s=>`<div class="stat"><small>${s[0]}</small><div class="num">${s[1]}</div></div>`).join('');
+ $('#recent').innerHTML=O.length?head+O.slice(0,6).map(row).join(''):'<tr><td>No orders yet</td></tr>';
+ $('#plist').innerHTML=P.map(p=>`<div class="card" data-id="${p._id}"><div class="pm"><input class="nm" value="${esc(p.name)}"><input class="pr" type="number" value="${p.price}" style="max-width:110px"></div>
+ <input class="ds" value="${esc(p.description||'')}" placeholder="Description"><div style="margin:8px 0"><span class="chip ${p.stock?'ok':'bad'}">${p.stock} in stock</span> <span class="chip ${p.active?'ok':''}">${p.active?'Live':'Hidden'}</span></div>
+ <textarea class="ks" rows="2" placeholder="Paste keys, one per line"></textarea>
+ <div class="row"><button data-a="keys">Add keys</button><button class="g" data-a="save">Save</button><button class="g" data-a="tog">${p.active?'Hide':'Show'}</button><button class="g d" data-a="del">Delete</button></div></div>`).join('')||'<div class="card">No products yet. Add your first one above.</div>';
+ filt()}
+function filt(){const q=$('#q').value.toLowerCase();const l=O.filter(o=>(o.email+o.productName+o.status).toLowerCase().includes(q));$('#ord').innerHTML=l.length?head+l.map(row).join(''):'<tr><td>No orders found</td></tr>'}
+$('#q').oninput=filt;
+$('#add').onclick=async()=>{if(!$('#n').value||!$('#pr').value)return toast('Name and price required');await api('POST','/products',{name:$('#n').value,description:$('#d').value,price:$('#pr').value});['n','d','pr'].forEach(i=>$('#'+i).value='');toast('Product added');load()};
+$('#plist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const c=b.closest('.card'),id=c.dataset.id,p=P.find(x=>x._id===id),a=b.dataset.a;
+ if(a==='keys'){const d=await api('POST',`/products/${id}/keys`,{keys:c.querySelector('.ks').value});toast(`Added ${d.added} keys. Stock: ${d.stock}`)}
+ else if(a==='save'){await api('PUT','/products/'+id,{name:c.querySelector('.nm').value,description:c.querySelector('.ds').value,price:c.querySelector('.pr').value,active:p.active});toast('Saved')}
+ else if(a==='tog'){await api('PUT','/products/'+id,{name:p.name,description:p.description,price:p.price,active:!p.active});toast(p.active?'Hidden':'Now live')}
+ else if(a==='del'&&confirm('Delete this product and its keys?')){await api('DELETE','/products/'+id);toast('Deleted')}
+ load()};
 if(T)start();
-</script></main></body></html>
+</script></body></html>
