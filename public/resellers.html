@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resellers – FARHAN X MODS</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--card:rgba(255,255,255,.05);--line:rgba(255,70,90,.2);--ink:#f5eef0;--mut:#a89aa3;--a:#ff2b4a;--b:#ff7a2f;--ok:#2ee59d}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;background:radial-gradient(100% 60% at 50% 0,#2a0612,#08030a 70%) fixed;color:var(--ink);padding:16px}
+.w{max-width:760px;margin:0 auto}h1,h2{font-family:Orbitron,sans-serif;letter-spacing:1px}h1{font-size:20px}h2{font-size:14px;color:var(--b);text-transform:uppercase;margin:20px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+input,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px 12px;background:rgba(255,255,255,.06);color:var(--ink)}input{width:100%}
+button{cursor:pointer;border:0;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--a),var(--b))}button.g{background:var(--card);border:1px solid var(--line)}button.d{color:#ff8a8a}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}a{color:var(--b)}
+.chip{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08)}.ok{background:rgba(46,229,157,.12);color:var(--ok)}
+.key{margin-top:10px;padding:12px;border:1px dashed var(--ok);border-radius:10px;word-break:break-all;font-family:ui-monospace,monospace}
+pre{white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.35);padding:12px;border-radius:10px;font-size:12.5px;margin:6px 0}
+:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+</style></head><body><div class="w">
+<h1>RESELLER API</h1><p><a href="/admin.html">← Back to admin</a></p><div id="gate" class="card" style="display:none">Pehle <a href="/admin.html">admin.html</a> par login karo, fir ye page dobara kholo.</div>
+<div id="app">
+<h2>New reseller</h2><div class="card"><div class="row"><input id="n" placeholder="Reseller name"><input id="bal" type="number" placeholder="Starting balance ₹"></div><div style="height:10px"></div><button id="add" style="width:100%">Create API key</button><div id="newkey"></div></div>
+<h2>Resellers</h2><div id="list"></div>
+<h2>API docs</h2><div class="card"><small>Har request me header: <b>x-api-key: YOUR_KEY</b></small>
+<pre id="d1"></pre><pre id="d2"></pre><pre id="d3"></pre></div></div></div>
+<script>
+const $=s=>document.querySelector(s),T=localStorage.getItem('t');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(!T){$('#gate').style.display='block';$('#app').style.display='none'}
+const api=async(m,u,b)=>{const r=await fetch('/api/admin'+u,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});
+ if(r.status===401){localStorage.removeItem('t');location.href='/admin.html';return}return r.status===204?null:r.json()};
+const O=location.origin;
+$('#d1').textContent=`GET ${O}/api/v1/products\nGET ${O}/api/v1/balance`;
+$('#d2').textContent=`POST ${O}/api/v1/buy\nBody (JSON): {"productId":"PRODUCT_ID"}`;
+$('#d3').textContent=`curl -X POST ${O}/api/v1/buy \\\n -H "x-api-key: YOUR_KEY" \\\n -H "Content-Type: application/json" \\\n -d '{"productId":"PRODUCT_ID"}'`;
+async function load(){const rs=await api('GET','/resellers');
+ $('#list').innerHTML=rs.map(r=>`<div class="card" data-id="${r._id}"><b>${esc(r.name)}</b> <span class="chip ${r.active?'ok':''}">${r.active?'Active':'Disabled'}</span>
+ <div style="color:var(--mut);margin:6px 0">Key ${esc(r.keyHint)} · Balance ₹${r.balance} · Sales ${r.sales}</div>
+ <div class="row"><button data-a="top">+ Balance</button><button class="g" data-a="tog" data-v="${r.active}">${r.active?'Disable':'Enable'}</button><button class="g d" data-a="del">Delete</button></div></div>`).join('')||'<div class="card">No resellers yet.</div>'}
+$('#add').onclick=async()=>{if(!$('#n').value)return;const d=await api('POST','/resellers',{name:$('#n').value,balance:$('#bal').value});
+ $('#newkey').innerHTML=`<div class="key">${esc(d.apiKey)}</div><small style="color:var(--mut)">Ye key sirf ab dikhegi. Abhi copy karke reseller ko bhej do.</small>`;$('#n').value=$('#bal').value='';load()};
+$('#list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.card').dataset.id,a=b.dataset.a;
+ if(a==='top'){const v=prompt('Kitna balance add karna hai (₹)?');if(v)await api('PUT','/resellers/'+id,{addBalance:v})}
+ else if(a==='tog')await api('PUT','/resellers/'+id,{active:b.dataset.v!=='true'});
+ else if(a==='del'&&confirm('Is reseller ko delete karein?'))await api('DELETE','/resellers/'+id);
+ load()};
+if(T)load();
+</script></body></html>
