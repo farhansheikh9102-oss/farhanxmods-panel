@@ -122,4 +122,24 @@ x.globalAlpha=1;
 for(const e of E){e.y-=e.v;e.x+=Math.sin(t*2+e.d)*.4;if(e.y<-5){e.y=h+5;e.x=Math.random()*w}
 x.fillStyle=`rgba(255,${90+e.s*40|0},60,${.35+e.s/4})`;x.shadowColor='#ff2b4a';x.shadowBlur=10;x.beginPath();x.arc(e.x,e.y,e.s,0,7);x.fill()}
 x.shadowBlur=0;requestAnimationFrame(f)})()})();
+</script><style>
+#adminBtn{position:fixed;left:14px;bottom:18px;z-index:5;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer;box-shadow:none}
+#adm{position:fixed;inset:0;z-index:50;background:#08030a;display:none;flex-direction:column}
+#adm.on{display:flex}#adm .top{display:flex;justify-content:flex-end;padding:8px 10px;border-bottom:1px solid var(--line)}
+#adm .top button{background:var(--card);border:1px solid var(--line);box-shadow:none}
+#adm iframe{flex:1;border:0;width:100%;background:#08030a}
+#api pre{white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.4);padding:12px;border-radius:10px;font-size:12.5px;margin:8px 0}
+</style>
+<button id="adminBtn">⚙ Admin</button>
+<div id="adm"><div class="top"><button id="admX">✕ Close</button></div><iframe id="admF" title="Admin panel"></iframe></div>
+<script>
+(()=>{const q=s=>document.querySelector(s),f=q('#admF'),a=q('#adm');
+const open=()=>{if(!f.getAttribute('src'))f.src='/admin.html';a.classList.add('on');document.body.style.overflow='hidden';location.hash='admin'};
+const close=()=>{a.classList.remove('on');document.body.style.overflow='';history.replaceState(null,'',location.pathname+location.search)};
+q('#adminBtn').onclick=open;q('#admX').onclick=close;if(location.hash==='#admin')open();
+const o=location.origin,tg=typeof TELEGRAM!=='undefined'?'https://t.me/'+TELEGRAM:'#',s=document.createElement('section');s.id='api';
+s.innerHTML=`<h2>Reseller API</h2><div class="box"><p style="margin-top:0">Apne panels API se bechna ya khareedna hai? <a href="${tg}" target="_blank" rel="noopener">Telegram par API key maango</a>. Har request me header lagao: <b>x-api-key: YOUR_KEY</b></p>
+<pre>GET  ${o}/api/v1/products\nGET  ${o}/api/v1/balance\nPOST ${o}/api/v1/buy   {"productId":"ID"}</pre>
+<pre>curl -X POST ${o}/api/v1/buy \\\n -H "x-api-key: YOUR_KEY" \\\n -H "Content-Type: application/json" \\\n -d '{"productId":"ID"}'</pre></div>`;
+q('main').appendChild(s)})();
 </script>
